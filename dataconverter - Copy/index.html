@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FASTag Statement Generator</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+    <main class="app">
+
+        <header class="hero">
+            <p class="eyebrow">DOCUMENT GENERATOR</p>
+            <h1>FASTag Statement Generator</h1>
+            <p>Upload Excel data and generate a formatted FASTag report.</p>
+        </header>
+
+        <section class="panel controls">
+
+            <label class="field">
+                <span>1. Upload Excel File</span>
+                <input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+            </label>
+
+            <label class="field">
+                <span>2. Select Statement Format</span>
+                <select id="template">
+                    <option value="wheels">Format 1 – WheelsEye Account Summary</option>
+                    <option value="bank">Format 2 – FASTag Account Summary</option>
+                    <option value="eft" selected>Format 3 – FASTag E-Statement</option>
+                </select>
+            </label>
+
+            <div class="button-row">
+                <button id="generateBtn" type="button">Generate Statement</button>
+                <button id="printBtn" type="button" class="secondary" disabled>
+                    Print / Save PDF
+                </button>
+            </div>
+
+            <p id="status" class="status">
+                Upload your Excel file to begin.
+            </p>
+
+            <p class="hint">
+                Recommended workbook: a Transactions sheet and an optional Summary sheet.
+            </p>
+
+        </section>
+
+        <section class="preview-wrap">
+            <div class="preview-heading">
+                <h2>Statement Preview</h2>
+                <span>Preview before printing</span>
+            </div>
+
+            <article id="statement" class="statement empty">
+                Your generated statement will appear here.
+            </article>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

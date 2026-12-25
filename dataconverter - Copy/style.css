@@ -1,0 +1,642 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222;
+  background: #f3f6fa;
+}
+
+body {
+  margin: 0;
+  padding: 28px 16px;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+}
+
+.hero {
+  text-align: center;
+  margin: 8px 0 26px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #64748b;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 30px;
+  color: #172554;
+}
+
+.hero p:last-child {
+  color: #64748b;
+}
+
+.panel {
+  background: white;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 5px 18px #0f172a0a;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  font: inherit;
+}
+
+.button-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 12px 18px;
+  background: #1d4ed8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #0f766e;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.status,
+.hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.status {
+  color: #166534;
+}
+
+.status.error {
+  color: #b91c1c;
+}
+
+.hint {
+  color: #64748b;
+}
+
+.preview-wrap {
+  margin-top: 28px;
+}
+
+.preview-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.preview-heading h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.preview-heading span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.statement {
+  background: white;
+  min-height: 300px;
+  padding: 30px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 5px 20px #0f172a0b;
+  overflow-x: auto;
+}
+
+.statement.empty {
+  display: grid;
+  place-items: center;
+  color: #94a3b8;
+}
+
+footer {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  margin: 22px 0;
+}
+
+/* Shared report styles */
+
+.report {
+  color: #222;
+  background: white;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.report-heading {
+  text-align: center;
+  font-size: 17px;
+  font-weight: bold;
+  margin: 8px 0 18px;
+}
+
+.report-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 20px;
+  margin: 16px 0 20px;
+  font-size: 11px;
+}
+
+.report-meta div {
+  overflow-wrap: anywhere;
+}
+
+.report-meta strong {
+  display: inline-block;
+  min-width: 125px;
+}
+
+.report-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 0;
+  border: 1px solid #cbd5e1;
+}
+
+.report-totals div {
+  text-align: center;
+  padding: 10px;
+  border-right: 1px solid #cbd5e1;
+  font-size: 11px;
+}
+
+.report-totals div:last-child {
+  border-right: 0;
+}
+
+.report-totals strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 14px;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9px;
+  margin-top: 12px;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #b9b9b9;
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.report-table th {
+  background: #e1e5e9;
+  color: #111;
+  font-weight: bold;
+}
+
+.report-footer {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  font-size: 9px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* Logo shared by IDFC / BlackBuck formats */
+
+.bank-logo {
+  width: 190px;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Format 1 - WheelsEye */
+
+.report.wheels {
+  font-family: "Times New Roman", serif;
+  font-size: 11px;
+  position: relative;
+  overflow: hidden;
+  background-color: white;
+}
+
+.report.wheels::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' transform='rotate(-32 130 130)' fill='%231d4ed8' fill-opacity='0.14' font-family='Arial, Helvetica, sans-serif' font-size='32' font-weight='bold' letter-spacing='2'%3EWHEELSEYE%3C/text%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 260px 260px;
+}
+
+.report.wheels > * {
+  position: relative;
+  z-index: 1;
+}
+
+.wheels-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  margin-bottom: 12px;
+}
+
+.wheels-brand {
+  font-weight: bold;
+  color: #a54b25;
+  letter-spacing: 0.5px;
+}
+
+.wheels-generated {
+  font-style: italic;
+}
+
+.wheels-title {
+  text-align: center;
+  font-size: 15px;
+  margin: 12px 0;
+}
+
+.wheels-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 18px;
+  margin-bottom: 22px;
+  font-size: 10px;
+}
+
+.wheels-meta div {
+  overflow-wrap: anywhere;
+}
+
+.wheels-meta strong {
+  margin-left: 5px;
+}
+
+.wheels .report-table th {
+  background: rgba(189, 189, 189, 0.88);
+}
+
+.wheels .report-table td {
+  background: transparent;
+}
+
+/* Format 2 - FASTag Account Summary */
+
+.bank-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.bank-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #111;
+}
+
+.bank .report-meta {
+  grid-template-columns: 1fr;
+  gap: 11px;
+  margin-left: 5px;
+  font-size: 12px;
+}
+
+.bank .report-meta strong {
+  min-width: 105px;
+}
+
+.bank .report-totals {
+  margin: 28px 0 20px;
+}
+
+.bank .report-totals div {
+  background: #e1eaf3;
+  font-weight: bold;
+}
+
+.bank .report-table th {
+  background: #dce6f0;
+}
+
+.bank .report-table td {
+  background: #f7f7f7;
+}
+
+.bank .report-table tr:nth-child(even) td {
+  background: #eeeeee;
+}
+
+/* Format 3 - FASTag E-Statement */
+
+.eft-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.eft-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9b3025;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.eft-mark {
+  width: 13px;
+  height: 25px;
+  background: #ed8129;
+  transform: skew(-18deg);
+  display: inline-block;
+}
+
+.eft-logo-wrap {
+  width: 190px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eft-logo-wrap img {
+  width: 100%;
+  height: 58px;
+  object-fit: contain;
+  display: block;
+}
+
+.eft-report-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px 0 2px;
+  margin-bottom: 15px;
+  font-size: 10px;
+}
+
+.eft-report-info span:last-child {
+  text-align: right;
+  padding-right: 4px;
+}
+
+.eft-section {
+  padding: 7px 10px;
+  color: white;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.vehicle-heading {
+  background: #ed7d22;
+}
+
+.transaction-heading {
+  background: #ad2935;
+  margin-top: 16px;
+}
+
+.eft-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9px;
+}
+
+.eft-table th,
+.eft-table td {
+  border: 1px solid #b98a8a;
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.eft-table th {
+  background: #d0d0d0;
+  color: #111;
+}
+
+.vehicle-table th,
+.vehicle-table td {
+  border-color: #e4b66c;
+}
+
+.vehicle-table th {
+  background: #c8c8c8;
+}
+
+.eft-total-row {
+  font-weight: bold;
+  background: #fff6e9;
+}
+
+.eft-vehicle-label {
+  background: #ed7d22;
+  color: #111;
+  padding: 6px;
+  border: 1px solid #c85b28;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.eft-table .amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  body {
+    padding: 16px 10px;
+  }
+
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .button-row,
+  .status,
+  .hint {
+    grid-column: 1;
+  }
+
+  .statement {
+    padding: 14px;
+  }
+
+  .report-meta,
+  .wheels-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bank-logo,
+  .eft-logo-wrap {
+    width: 145px;
+  }
+}
+
+/* Print settings */
+
+@media print {
+  body {
+    padding: 0;
+    background: white;
+  }
+
+  .hero,
+  .controls,
+  .preview-heading,
+  footer {
+    display: none !important;
+  }
+
+  .app,
+  .preview-wrap {
+    max-width: none;
+    margin: 0;
+  }
+
+  .statement {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .report.wheels {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report.wheels::before {
+    position: fixed;
+    inset: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report-table,
+  .eft-table {
+    font-size: 8px;
+  }
+
+  .report-table th,
+  .report-table td,
+  .eft-table th,
+  .eft-table td {
+    padding: 4px 3px;
+  }
+
+  .eft-section,
+  .eft-vehicle-label,
+  .eft-table th,
+  .bank .report-totals div,
+  .bank .report-table th,
+  .bank .report-table td,
+  .wheels .report-table th {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  table thead {
+    display: table-header-group;
+  }
+
+  table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 9mm 8mm;
+  }
+}
+@media print {
+    [class*="netlify"],
+    [id*="netlify"],
+    a[href*="netlify.com"],
+    iframe[src*="netlify"] {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+    }
+}
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+
+    body {
+        padding: 9mm 8mm;
+    }
+}
