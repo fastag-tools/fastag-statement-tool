@@ -41,6 +41,7 @@ function numberValue(value) {
 
   const cleaned = String(value ?? "")
     .replace(/,/g, "")
+    .replace(/rs\.?/gi, "") // Strips "Rs." or "Rs" so no extra dot remains
     .replace(/[₹$]/g, "")
     .replace(/[^\d.-]/g, "");
 
@@ -101,16 +102,16 @@ function formatDate(value) {
 
   if (typeof value === "number") {
     const parsed = XLSX.SSF.parse_date_code(value);
-
     if (!parsed) return String(value);
-
     return `${String(parsed.d).padStart(2, "0")}-${String(parsed.m).padStart(2, "0")}-${parsed.y}`;
   }
 
   const text = String(value).trim();
-  const parsed = new Date(text);
+  const dateOnlyMatch = text.match(/^(\d{2}-\d{2}-\d{4})/);
+  if (dateOnlyMatch) return dateOnlyMatch[1];
 
-  if (Number.isNaN(parsed.getTime())) return text;
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return text.split(" ")[0];
 
   return `${String(parsed.getDate()).padStart(2, "0")}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${parsed.getFullYear()}`;
 }
@@ -137,8 +138,8 @@ function formatTime(value) {
   }
 
   const text = String(value).trim();
-  const timeMatch = text.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
-  return timeMatch ? timeMatch[1] : text;
+  const timeMatch = text.match(/(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]m)?)/i);
+  return timeMatch ? timeMatch[1].trim() : text;
 }
 
 function isCredit(nature) {
@@ -231,7 +232,17 @@ function findHeaderRowIndex(rows) {
       (normalizedCells.includes("date") &&
         normalizedCells.includes("transactionid")) ||
       (normalizedCells.includes("transactiondatetime") &&
-        normalizedCells.includes("transactionid"))
+        normalizedCells.includes("transactionid")) ||
+      // Kotak Excel format detection
+      ((normalizedCells.includes("dateandtime") ||
+        normalizedCells.includes("dateanno") ||
+        normalizedCells.includes("datetime")) &&
+        (normalizedCells.includes("plazaname") ||
+          normalizedCells.includes("vehicleno"))) ||
+      // Paytm Excel format detection
+      (normalizedCells.includes("datetime") &&
+        (normalizedCells.includes("transactiondetails") ||
+          normalizedCells.includes("txndetails")))
     );
   });
 }
@@ -241,7 +252,6 @@ function findHeaderRowIndex(rows) {
 ===================================== */
 
 function mapTransaction(row) {
-  // 1. Processing Time -> Transaction Date Time / Processing Time
   const processingRaw = getValue(row, [
     "Processing Time",
     "Processing Date",
@@ -249,13 +259,14 @@ function mapTransaction(row) {
     "Transaction Date Time",
     "DateTime",
     "Date & Time",
+    "Date and Time",
+    "Date an. No.",
     "Transaction Date",
     "Txn Date",
     "Txn Date and Time",
     "Date",
   ]);
 
-  // 2. Transaction Time -> Toll Reader Date Time / Transaction Time
   const tollReaderRaw = getValue(row, [
     "Toll Reader Date Time",
     "Transaction Time",
@@ -280,9 +291,14 @@ function mapTransaction(row) {
     "Transaction Type (C/D)",
   ]);
 
-  const amount = numberValue(
-    getValue(row, ["Amount", "Transaction Amount", "Txn Amount", "Amount (₹)"]),
-  );
+  const rawAmountValue = getValue(row, [
+    "Amount",
+    "Transaction Amount",
+    "Txn Amount",
+    "Amount (₹)",
+  ]);
+  const rawAmountText = String(rawAmountValue ?? "").trim();
+  const amount = numberValue(rawAmountValue);
 
   const explicitCredit = getValue(row, [
     "Credit",
@@ -312,10 +328,14 @@ function mapTransaction(row) {
   }
 
   if (explicitCredit === "" && explicitDebit === "") {
-    if (isCredit(nature)) {
-      credit = amount;
-    } else if (isDebit(nature)) {
-      debit = amount;
+    if (isCredit(nature) || rawAmountText.startsWith("+")) {
+      credit = Math.abs(amount);
+    } else if (
+      isDebit(nature) ||
+      rawAmountText.startsWith("-") ||
+      amount < 0
+    ) {
+      debit = Math.abs(amount);
     }
   }
 
@@ -325,11 +345,14 @@ function mapTransaction(row) {
   const description = getValue(row, [
     "Description",
     "Transaction Description",
+    "Transaction Details",
+    "Txn Details",
     "Payment Through",
     "Narration",
     "Details",
     "Toll Plaza",
     "Toll Plaza Name",
+    "Plaza Name",
   ]);
 
   const transactionId = getValue(row, [
@@ -350,6 +373,7 @@ function mapTransaction(row) {
   const tollPlaza = getValue(row, [
     "Toll Plaza",
     "Toll Plaza Name",
+    "Plaza Name",
     "Payment Through",
   ]);
 
@@ -362,7 +386,7 @@ function mapTransaction(row) {
     transactionTime: txTime,
     nature: autoNature,
     activity: activity || autoNature,
-    amount: amount || credit || debit,
+    amount: Math.abs(amount) || credit || debit,
     credit,
     debit,
     description,
@@ -638,6 +662,16 @@ function prepareData() {
     provider:
       getSummaryValue(summary, ["Provider", "Bank", "Bank / Platform"]) ||
       "FASTag Statement",
+
+    // Kotak specific optional summary fields
+    chassisNo: getSummaryValue(summary, ["Chassis No", "Chassis Number"]),
+    engineNo: getSummaryValue(summary, ["Engine No", "Engine Number"]),
+    address: getSummaryValue(summary, ["Address", "Customer Address"]),
+    regnDate: getSummaryValue(summary, [
+      "Date of Regn",
+      "Registration Date",
+      "Regn Date",
+    ]),
   };
 }
 
@@ -901,6 +935,470 @@ function generateEft(data) {
 }
 
 /* =====================================
+   FORMAT 4 - KOTAK MAHINDRA BANK
+===================================== */
+
+function generateKotak(data) {
+  const ROWS_PER_PAGE = 10;
+  const pages = [];
+
+  for (let i = 0; i < data.tx.length; i += ROWS_PER_PAGE) {
+    pages.push(data.tx.slice(i, i + ROWS_PER_PAGE));
+  }
+
+  const txPagesHtml = pages
+    .map((pageRows, pageIndex) => {
+      const rowsHtml = pageRows
+        .map(
+          (row) => `
+            <tr>
+                <td>${safe(row.date)}<br>${safe(row.time)}</td>
+                <td class="center">${safe(data.vehicle)}</td>
+                <td class="center">${safe(row.nature)}</td>
+                <td class="center">${safe(row.tollPlaza || row.description)}</td>
+                <td class="amount">${money(row.amount)}</td>
+            </tr>
+        `,
+        )
+        .join("");
+
+      if (pageIndex === 0) {
+        return `
+            <div class="kotak-tx-page">
+                <div class="kotak-red-banner">
+                    <div class="kotak-logo-box">
+                        <div class="kotak-infinity-circle">&infin;</div>
+                        <div class="kotak-logo-text">
+                            <div class="k-main">kotak</div>
+                            <div class="k-sub">Kotak Mahindra Bank</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kotak-title-block">
+                    <h2>FASTag Statement</h2>
+                    <p>${safe(data.duration || "")}</p>
+                </div>
+
+                <div class="kotak-meta-grid">
+                    <div>
+                        <div class="k-name">${safe(data.customer || data.owner)}</div>
+                        <div class="k-veh">${safe(data.vehicle)}</div>
+                    </div>
+                    <div class="kotak-meta-right">
+                        ${data.chassisNo ? `<div>Chassis No : <strong>${safe(data.chassisNo)}</strong></div>` : ""}
+                        ${data.engineNo ? `<div>Engine No: <strong>${safe(data.engineNo)}</strong></div>` : ""}
+                        ${data.address ? `<div>Address &nbsp;&nbsp;&nbsp;&nbsp;: <strong>${safe(data.address)}</strong></div>` : ""}
+                        ${data.regnDate ? `<div>Date of Regn: ${safe(data.regnDate)}</div>` : ""}
+                    </div>
+                </div>
+
+                <div class="kotak-section-red-bar">Statement Of Account</div>
+
+                <table class="kotak-table">
+                    <thead>
+                        <tr>
+                            <th style="width:16%">Date and Time</th>
+                            <th style="width:16%">Vehicle No.</th>
+                            <th style="width:11%">Nature<br>(C/D)</th>
+                            <th style="width:43%">Plaza Name</th>
+                            <th style="width:14%">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+
+                <div class="kotak-gen-line">
+                    Statement Generated on ${safe(data.reportTime || "")}
+                </div>
+            </div>
+        `;
+      }
+
+      return `
+            <div class="kotak-page-break kotak-tx-page">
+                <table class="kotak-table">
+                    <thead>
+                        <tr>
+                            <th style="width:16%">Date and Time</th>
+                            <th style="width:16%">Vehicle No.</th>
+                            <th style="width:11%">Nature<br>(C/D)</th>
+                            <th style="width:43%">Plaza Name</th>
+                            <th style="width:14%">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+
+                <div class="kotak-gen-line">
+                    Statement Generated on ${safe(data.reportTime || "")}
+                </div>
+            </div>
+        `;
+    })
+    .join("");
+
+  return `
+        <div class="report kotak">
+            ${txPagesHtml}
+
+            <!-- Page: Hausla Banner & Assistance -->
+            <div class="kotak-page-break">
+                <div class="kotak-sub-header">
+                    Account Statement <strong>${safe(data.duration || "")}</strong>
+                </div>
+
+                <div class="kotak-end-block">
+                    <div class="kotak-end-title">End of Statement</div>
+                    <p>
+                        Any discrepancy in the statement should be brought to the notice of Kotak Mahindra Bank Ltd. within<br>
+                        one month from the date of receipt of the statement.<br>
+                        This is a system generated report and does not require signature and stamp.
+                    </p>
+                </div>
+
+                <div class="kotak-hausla-banner">
+                    <img src="hustel.png" alt="Hausla hai toh ho jayega" class="kotak-hausla-img">
+                </div>
+
+                <div class="kotak-red-strip">For assistance, reach out to us at:</div>
+
+                <div class="kotak-contact-row">
+                    <div>
+                        <div class="k-icon">&#9742;</div>
+                        <div>Contact Us</div>
+                        <div><strong>1800 4100</strong></div>
+                        <div>(Toll-free number)</div>
+                    </div>
+                    <div>
+                        <div class="k-icon">&#127974;</div>
+                        <div>Branch</div>
+                    </div>
+                    <div>
+                        <div class="k-icon">&#128222;</div>
+                        <div>Branch Phone Number</div>
+                    </div>
+                </div>
+
+                <div class="kotak-remember-box">
+                    <div>
+                        <div class="kotak-remember-title">Remember!</div>
+                        <div class="kotak-remember-text">
+                            Never share personal/sensitive information like PIN, CVV, OTP<br>or passwords with anyone.
+                        </div>
+                    </div>
+                    <div class="kotak-qr-area">
+                        <img src="Qr.png" alt="Scan for safe banking tips" class="kotak-qr-img">
+                        <div>Scan for<br>more safe<br>banking tips</div>
+                    </div>
+                </div>
+
+                <div class="kotak-legal-footer">
+                    Kotak Mahindra Bank Ltd. | CIN: L65110MH1985PLC038137<br>
+                    Registered Office: 27 BKC, C 27, G Block, Bandra Kurla Complex, Bandra (E), Mumbai - 400 051. www.kotak.bank.in
+                </div>
+            </div>
+
+            <!-- Page: Important Information & Commonly Used Narrations -->
+            <div class="kotak-page-break">
+                <div class="kotak-sub-header">
+                    Account Statement <strong>${safe(data.duration || "")}</strong>
+                </div>
+
+                <div class="kotak-red-strip">Important Information</div>
+
+                <div class="kotak-info-box">
+                    <ul>
+                        <li>RBI mandates Positive Pay for high-value cheques from Jan 1, 2021. Customers must submit cheque details via Net/Mobile Banking or at the branch on the day of issuance or before handing it to the beneficiary. For more details, visit www.kotak.bank.in.</li>
+                        <li>From October 4, 2025, same-day cheque clearing will be implemented across all banks. Cheques will be credited or debited within a few hours of issuance.</li>
+                        <li>Complimentary insurance cover on Kotak Debit Cards (linked to Saving and Current accounts) will be discontinued w.e.f. July 20, 2025. All claims will be accepted until July 20, 2025, as per the existing process. Salary account holders may view their insurance covers under Debit Card Services in the Cards &amp; FASTag section on the web portal.</li>
+                        <li>TDS is applicable from time to time as per the Income Tax Act, 2025 (IT Act) and Income Tax Rules, 2026. Currently, TDS is deducted when the aggregate interest paid/credited across all FDs, RDs exceeds the threshold limit of Rs. 50,000/- for residents and Rs. 1,00,000/- for resident senior citizens in a financial year (FY) for a customer.</li>
+                        <li>You can avail a Tax Deduction at Source (TDS) exemption on the interest earned on your existing or new Fixed Deposits for the current financial year by submitting Form 121 (earlier Form 15G/15H). A fresh Form 121 must be submitted at the beginning of each financial year for Fixed Deposits and Recurring Deposits.</li>
+                        <li>RBI, vide its circular DOR.CRE.REC.23/21.08.008/2022-23 dated April 19, 2022, has issued guidelines pertaining to the opening and maintenance of Current Account(s) of customers who have availed various credit facilities from the banking system.</li>
+                        <li>Corporate Salary Account holders can view complete details of the General Schedule of Features and Charges (GSFC) related to balance maintenance, debit card usage, transactions, and more by visiting: https://www.kotak.bank.in/en/personal-banking/accounts/savings-account/saving-accounts-fees-and-charges.html</li>
+                        <li>Starting December 2025, you will receive 30 free SMS alerts per month for transaction updates. To avoid charges beyond this limit, please maintain a combined balance of ₹10,000 across your Savings and Term Deposits, or ensure regular salary credits in your salary account. If these conditions are not met, a nominal fee of ₹0.15 per SMS will apply.</li>
+                        <li>Deposits of up to ₹5,00,000 per depositor are fully insured by the Deposit Insurance and Credit Guarantee Corporation, under the Deposit Insurance Scheme.</li>
+                        <li>Keep your account active for uninterrupted access to your funds: Inoperative accounts can be easily reactivated by submitting a signed request along with valid KYC documents.</li>
+                        <li>Registering a nominee is strongly recommended: A nominee can help your family access funds lying in your inoperative account smoothly.</li>
+                        <li>Goods and Services Tax (GST), at the applicable rate of 18%, is levied on relevant service charges.</li>
+                        <li>Dear Customer, any inaccurate, incomplete or false disclosure of statement of financial transaction or reportable account by you would lead to penal consequence on the Bank under applicable law.</li>
+                        <li>Please note: This statement/ advice should not be construed as a Tax Invoice under the Goods and Services Tax Act.</li>
+                        <li>Effective 1 August 2026, the Dynamic Currency Conversion (DCC) fee on Kotak Debit Card transactions will be 3.5% + GST of the transaction amount (earlier 1% + GST).</li>
+                    </ul>
+                </div>
+
+                <div class="kotak-red-strip" style="margin-bottom:0;">Commonly Used Narrations</div>
+                <table class="kotak-narration-table">
+                    <tbody>
+                        <tr>
+                            <td>AP - Autopay for Billpay</td>
+                            <td>Netcard - Netc@rd transaction</td>
+                        </tr>
+                        <tr>
+                            <td>ATL - ATM withdrawal done from other bank ATM machine</td>
+                            <td>OS - Online Shopping transaction</td>
+                        </tr>
+                        <tr>
+                            <td>ATW - ATM withdrawal done from Kotak ATM machine</td>
+                            <td>OT - Online Trading transaction via Payment Gateway</td>
+                        </tr>
+                        <tr>
+                            <td>BP - Bill Pay transaction</td>
+                            <td>PB - Transaction done through Phone Banking (IVR)</td>
+                        </tr>
+                        <tr>
+                            <td>CDM - Kotak Cash Deposit Machine</td>
+                            <td>PCI/PCD - POS transaction</td>
+                        </tr>
+                        <tr>
+                            <td>CMS - Cash Management Service</td>
+                            <td>RTGS - Real Time Gross Settlement</td>
+                        </tr>
+                        <tr>
+                            <td>IB - Transaction done on Kotak Net Banking</td>
+                            <td>UPI - Unified Payment Interface</td>
+                        </tr>
+                        <tr>
+                            <td>IMPS - Immediate Payment Service</td>
+                            <td>VISACCPAY - Visa Credit Card Payment</td>
+                        </tr>
+                        <tr>
+                            <td>IMT - Instant Money Transfer</td>
+                            <td>VMT - VISA Money Transfer</td>
+                        </tr>
+                        <tr>
+                            <td>KB - Billpay transaction via Keya Chatbot</td>
+                            <td>WB - Billpay transaction via WhatsApp Banking</td>
+                        </tr>
+                        <tr>
+                            <td>MB - Transaction done on Mobile banking</td>
+                            <td>Int. Pd. - Interest credited on your savings account balance</td>
+                        </tr>
+                        <tr>
+                            <td>NACH - National Automated Clearing House</td>
+                            <td>Sweep transfer to - Booking new Term Deposit</td>
+                        </tr>
+                        <tr>
+                            <td>NEFT - National Electronic Funds Transfer</td>
+                            <td>Sweep transfer from - Broken existing Term Deposit</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+/* =====================================
+   FORMAT 5 - PAYTM WALLET STATEMENT
+===================================== */
+/* =====================================
+   FORMAT 5 - PAYTM PAYMENTS BANK
+   (EXACT SCREENSHOT LAYOUT)
+===================================== */
+
+function formatPaytmDate(dateStr) {
+  if (!dateStr) return "";
+  const months = [
+    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+  ];
+  const parts = String(dateStr).split("-");
+  if (parts.length === 3) {
+    const day = parts[0];
+    const monthIndex = Number(parts[1]) - 1;
+    if (monthIndex >= 0 && monthIndex < 12) {
+      return `${day} ${months[monthIndex]}`;
+    }
+  }
+  return dateStr;
+}
+
+function formatPaytmTime(timeStr) {
+  if (!timeStr) return "";
+  if (/am|pm/i.test(timeStr)) return timeStr;
+  const match = String(timeStr).match(/(\d{1,2}):(\d{2})/);
+  if (!match) return timeStr;
+  let hours = Number(match[1]);
+  const mins = match[2];
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return `${String(hours).padStart(2, "0")}:${mins} ${ampm}`;
+}
+
+function getPaytmIconSvg(isFirst) {
+  if (isFirst) {
+    return `
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#002e6e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="7" width="14" height="12" rx="2" stroke="#0055a5"/>
+        <path d="M13 7V3h6v6" stroke="#0055a5"/>
+        <path d="M19 3l-5 5" stroke="#0055a5"/>
+        <text x="7" y="16" font-size="7" fill="#002e6e" stroke="none" font-family="Arial">₹</text>
+      </svg>`;
+  }
+  return `
+    <svg width="28" height="26" viewBox="0 0 28 26" fill="none" stroke="#002e6e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="3" x2="4" y2="21"/>
+      <line x1="4" y1="5" x2="17" y2="12" stroke="#00baf2" stroke-width="1.8"/>
+      <rect x="9" y="13" width="14" height="8" rx="2"/>
+      <path d="M11 13l1.5-4h7l1.5 4"/>
+      <circle cx="12.5" cy="17.5" r="1" fill="#002e6e"/>
+      <circle cx="19.5" cy="17.5" r="1" fill="#002e6e"/>
+      <line x1="11" y1="21" x2="11" y2="23"/>
+      <line x1="21" y1="21" x2="21" y2="23"/>
+    </svg>`;
+}
+
+function generatePaytm(data) {
+  const FIRST_PAGE_ROWS = 4;
+  const OTHER_PAGE_ROWS = 8;
+  const pages = [];
+
+  if (data.tx.length <= FIRST_PAGE_ROWS) {
+    pages.push(data.tx);
+  } else {
+    pages.push(data.tx.slice(0, FIRST_PAGE_ROWS));
+    for (let i = FIRST_PAGE_ROWS; i < data.tx.length; i += OTHER_PAGE_ROWS) {
+      pages.push(data.tx.slice(i, i + OTHER_PAGE_ROWS));
+    }
+  }
+
+  const totalPages = pages.length;
+  const openingDateLabel = data.duration ? String(data.duration).split(/\s+to\s+|\s*-\s*/i)[0].trim() : "";
+
+  const pagesHtml = pages
+    .map((pageRows, pageIndex) => {
+      const rowsHtml = pageRows
+        .map((row, idx) => {
+          const isCr = row.credit > 0;
+          const amountText = isCr
+            ? `+ Rs.${money(row.credit)}`
+            : `- Rs.${money(row.debit || row.amount)}`;
+          const amountClass = isCr ? "paytm-amt-credit" : "paytm-amt-debit";
+          const desc = row.tollPlaza || row.description || "FASTag Toll Payment";
+          const iconSvg = getPaytmIconSvg(pageIndex === 0 && idx === 0);
+
+          return `
+            <tr>
+              <td>
+                <div class="paytm-date">${safe(formatPaytmDate(row.date))}</div>
+                <div class="paytm-time">${safe(formatPaytmTime(row.time))}</div>
+              </td>
+              <td>
+                <div class="paytm-detail-cell">
+                  <div class="paytm-icon-box">${iconSvg}</div>
+                  <div>
+                    <div class="paytm-desc-main">${safe(desc)}</div>
+                    ${row.id ? `<div class="paytm-txn-id">Wallet Txn ID-${safe(row.id)}</div>` : ""}
+                  </div>
+                </div>
+              </td>
+              <td class="amount ${amountClass}">${amountText}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const pageClass = pageIndex === 0 ? "paytm-page" : "paytm-page paytm-page-break";
+
+      const headerHtml =
+        pageIndex === 0
+          ? `
+            <div class="paytm-top-banner">
+              <div>
+                <div class="paytm-brand-row">
+                  <div class="paytm-logo">
+                    <span class="p-dark">pay</span><span class="p-light">tm</span>
+                  </div>
+                  <div class="paytm-bank-text">
+                    Payments<br>Bank
+                  </div>
+                </div>
+                <div class="paytm-address">
+                  V.J Business Towers, Sector 125,<br>
+                  Uttar Pradesh 201303
+                </div>
+              </div>
+              <div class="paytm-customer-name">
+                ${safe(data.customer || data.owner || "")}
+              </div>
+            </div>
+
+            <div class="paytm-body">
+              <div class="paytm-period-line">
+                <span class="p-lbl">Wallet statement for</span>
+                <span class="p-val">${safe(data.duration || "")}</span>
+              </div>
+
+              <div class="paytm-cards-wrap">
+                <div class="paytm-card paytm-card-opening">
+                  <div class="c-amt">Rs.${money(data.opening).replace(/,/g, "")}</div>
+                  <div class="c-title">Opening Balance</div>
+                  <div class="c-sub">Combined Wallet<br>Balance as on<br>${safe(openingDateLabel)}</div>
+                </div>
+
+                <div class="paytm-card paytm-card-small">
+                  <div class="c-green">${safe(data.vehicle || "")}</div>
+                  <div class="c-lbl">Regn. Number</div>
+                </div>
+
+                <div class="paytm-card paytm-card-small">
+                  <div class="c-green">Rs.0.00</div>
+                  <div class="c-lbl">Cashback</div>
+                </div>
+
+                <div class="paytm-card paytm-card-small">
+                  <div class="c-green">${safe(data.regnDate || "-")}</div>
+                  <div class="c-lbl">Date Of Regn.</div>
+                </div>
+
+                <div class="paytm-card paytm-card-small">
+                  <div class="c-green">Rs.0.00</div>
+                  <div class="c-lbl">Refund</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="paytm-divider-cyan"></div>
+            <div class="paytm-divider-navy"></div>
+          `
+          : "";
+
+      return `
+        <div class="${pageClass}">
+          ${headerHtml}
+
+          <div class="paytm-table-wrap">
+            <table class="paytm-table">
+              <thead>
+                <tr>
+                  <th style="width:17%">DATE &amp; TIME</th>
+                  <th style="width:57%">TRANSACTION DETAILS</th>
+                  <th style="width:26%" class="amount">AMOUNT</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="paytm-footer">
+            <span>Page ${pageIndex + 1} of ${totalPages}</span>
+            <span>Need Help? Call us at +0120-4456456.</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  return `<div class="report paytm">${pagesHtml}</div>`;
+}
+/* =====================================
    GENERATE SELECTED FORMAT
 ===================================== */
 
@@ -915,11 +1413,14 @@ generateBtn.addEventListener("click", function () {
     const selectedFormat = templateSelect.value;
 
     let html = "";
-
     if (selectedFormat === "wheels") {
       html = generateWheels(data);
     } else if (selectedFormat === "bank") {
       html = generateBank(data);
+    } else if (selectedFormat === "kotak") {
+      html = generateKotak(data);
+    } else if (selectedFormat === "paytm") {
+      html = generatePaytm(data);
     } else {
       html = generateEft(data);
     }
