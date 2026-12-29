@@ -504,6 +504,329 @@ footer {
   white-space: nowrap;
 }
 
+/* =====================================
+   FORMAT 4 - KOTAK MAHINDRA BANK
+   (EXACT SCREENSHOT LAYOUT)
+===================================== */
+
+.report.kotak {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000;
+  background: #fff;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.kotak-red-banner {
+  background: #ed1c24;
+  padding: 14px 20px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.kotak-logo-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kotak-infinity-circle {
+  width: 36px;
+  height: 36px;
+  background: #003874;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: -2px;
+}
+
+.kotak-logo-text {
+  line-height: 1.05;
+}
+
+.kotak-logo-text .k-main {
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.kotak-logo-text .k-sub {
+  font-size: 10px;
+  color: #fff;
+  font-weight: normal;
+}
+
+.kotak-title-block {
+  padding: 0 4px;
+  margin-bottom: 18px;
+}
+
+.kotak-title-block h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: bold;
+  color: #000;
+}
+
+.kotak-title-block p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #333;
+}
+
+.kotak-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  padding: 0 4px;
+  margin-bottom: 24px;
+  font-size: 10.5px;
+}
+
+.kotak-meta-grid .k-name {
+  font-size: 13px;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 3px;
+}
+
+.kotak-meta-grid .k-veh {
+  font-size: 11px;
+  color: #666;
+}
+
+.kotak-meta-right {
+  font-size: 10px;
+  color: #555;
+  line-height: 1.7;
+}
+
+.kotak-meta-right strong {
+  color: #000;
+}
+
+.kotak-section-red-bar {
+  background: #ed1c24;
+  color: #000;
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  padding: 6px 10px;
+  width: 58%;
+  margin: 14px auto 10px 42%;
+}
+
+.kotak-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9.5px;
+  border: 1px solid #000;
+}
+
+.kotak-table th,
+.kotak-table td {
+  border: 1px solid #000;
+  padding: 6px 6px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.kotak-table th {
+  background: #ed1c24;
+  color: #000;
+  font-weight: bold;
+  text-align: center;
+  vertical-align: middle;
+  padding: 10px 5px;
+}
+
+.kotak-table td.center {
+  text-align: center;
+}
+
+.kotak-table td.amount {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kotak-gen-line {
+  text-align: right;
+  font-size: 8.5px;
+  color: #444;
+  margin-top: 8px;
+}
+
+.kotak-page-break {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.kotak-sub-header {
+  font-size: 9px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.kotak-sub-header strong {
+  color: #000;
+}
+
+.kotak-end-block {
+  text-align: center;
+  margin: 40px 0 90px;
+  color: #111;
+}
+
+.kotak-end-title {
+  font-size: 13px;
+  font-weight: normal;
+  margin-bottom: 10px;
+}
+
+.kotak-end-block p {
+  font-size: 9.5px;
+  line-height: 1.65;
+  margin: 0;
+  color: #222;
+}
+
+.kotak-hausla-banner {
+  background: none;
+  padding: 0;
+  margin: 0 0 12px;
+  width: 100%;
+  display: block;
+}
+
+.kotak-hausla-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.kotak-red-strip {
+  background: #ed1c24;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: bold;
+  text-align: center;
+  padding: 5px 10px;
+  margin-bottom: 12px;
+}
+
+.kotak-contact-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  text-align: center;
+  font-size: 9px;
+  color: #222;
+  padding: 8px 0 14px;
+}
+
+.kotak-contact-row > div:not(:last-child) {
+  border-right: 1px solid #999;
+}
+
+.kotak-contact-row .k-icon {
+  font-size: 16px;
+  margin-bottom: 4px;
+  color: #555;
+}
+
+.kotak-remember-box {
+  background: #ededed;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kotak-remember-title {
+  color: #ed1c24;
+  font-weight: bold;
+  font-size: 10px;
+  margin-bottom: 3px;
+}
+
+.kotak-remember-text {
+  font-size: 9px;
+  color: #111;
+  font-weight: bold;
+}
+
+.kotak-qr-area {
+  border-left: 1px solid #aaa;
+  padding-left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 8.5px;
+  color: #222;
+}
+
+.kotak-qr-img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  mix-blend-mode: multiply;
+}
+
+.kotak-legal-footer {
+  text-align: center;
+  font-size: 8.5px;
+  color: #222;
+  border-top: 1px solid #666;
+  padding-top: 8px;
+  line-height: 1.45;
+}
+
+.kotak-info-box {
+  border: 1px solid #888;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.kotak-info-box ul {
+  margin: 0;
+  padding-left: 14px;
+}
+
+.kotak-info-box li {
+  font-size: 7.5px;
+  color: #111;
+  margin-bottom: 4px;
+  line-height: 1.35;
+  text-align: justify;
+}
+
+.kotak-narration-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.5px;
+  border: 1px solid #444;
+}
+
+.kotak-narration-table td {
+  border: 1px solid #444;
+  padding: 3.5px 6px;
+  text-align: left;
+  width: 50%;
+}
+
 /* Responsive */
 
 @media (max-width: 650px) {
@@ -545,8 +868,13 @@ footer {
 /* Print settings */
 
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
   body {
-    padding: 0;
+    padding: 9mm 8mm;
     background: white;
   }
 
@@ -601,9 +929,23 @@ footer {
   .bank .report-totals div,
   .bank .report-table th,
   .bank .report-table td,
-  .wheels .report-table th {
+  .wheels .report-table th,
+  .kotak-red-banner,
+  .kotak-infinity-circle,
+  .kotak-section-red-bar,
+  .kotak-table th,
+  .kotak-red-strip,
+  .kotak-remember-box {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .kotak-page-break {
+    page-break-before: always;
+    break-before: page;
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
   }
 
   table thead {
@@ -615,28 +957,484 @@ footer {
     page-break-inside: avoid;
   }
 
-  @page {
-    size: A4 portrait;
-    margin: 9mm 8mm;
+  [class*="netlify"],
+  [id*="netlify"],
+  a[href*="netlify.com"],
+  iframe[src*="netlify"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
   }
 }
-@media print {
-    [class*="netlify"],
-    [id*="netlify"],
-    a[href*="netlify.com"],
-    iframe[src*="netlify"] {
-        display: none !important;
-        visibility: hidden !important;
-        opacity: 0 !important;
-    }
-}
-@media print {
-    @page {
-        size: A4 portrait;
-        margin: 0;
-    }
+/* =====================================
+   FORMAT 5 - PAYTM WALLET STATEMENT
+===================================== */
 
-    body {
-        padding: 9mm 8mm;
-    }
+.report.paytm {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111;
+  background: #fff;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.paytm-page {
+  background: #fff;
+  padding: 6px 4px;
+}
+
+.paytm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.paytm-brand-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.paytm-logo {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.paytm-logo .p-dark {
+  color: #002e6e;
+}
+
+.paytm-logo .p-light {
+  color: #00baf2;
+}
+
+.paytm-subtitle {
+  font-size: 10px;
+  color: #002e6e;
+  font-weight: bold;
+  margin-top: 2px;
+}
+
+.paytm-address {
+  text-align: right;
+  font-size: 9px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.paytm-period-bar {
+  border-top: 2px solid #00baf2;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 8px 0;
+  margin-bottom: 16px;
+}
+
+.paytm-period-label {
+  font-size: 10px;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.paytm-period-val {
+  font-size: 15px;
+  font-weight: bold;
+  color: #002e6e;
+}
+
+.paytm-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+
+.paytm-sum-item .p-val {
+  font-size: 13px;
+  font-weight: bold;
+  color: #002e6e;
+  margin-bottom: 2px;
+}
+
+.paytm-sum-item .p-lbl {
+  font-size: 8.5px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.paytm-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 9.5px;
+}
+
+.paytm-table th {
+  text-align: left;
+  font-size: 9px;
+  color: #64748b;
+  font-weight: bold;
+  border-bottom: 1.5px solid #cbd5e1;
+  padding: 8px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.paytm-table th.amount,
+.paytm-table td.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.paytm-table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.paytm-date {
+  font-weight: bold;
+  color: #111;
+  font-size: 9.5px;
+}
+
+.paytm-time {
+  color: #64748b;
+  font-size: 8.5px;
+  margin-top: 2px;
+}
+
+.paytm-desc-main {
+  font-weight: bold;
+  color: #002e6e;
+  font-size: 9.5px;
+}
+
+.paytm-txn-id {
+  color: #64748b;
+  font-size: 8.5px;
+  margin-top: 2px;
+}
+
+.paytm-amt-debit {
+  font-weight: bold;
+  color: #111;
+}
+
+.paytm-amt-credit {
+  font-weight: bold;
+  color: #16a34a;
+}
+
+.paytm-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 8.5px;
+  color: #64748b;
+}
+
+.paytm-page-break {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+@media print {
+  .paytm-summary-grid,
+  .paytm-period-bar {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .paytm-page-break {
+    page-break-before: always;
+    break-before: page;
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+}/* =====================================
+   FORMAT 5 - PAYTM PAYMENTS BANK
+   (EXACT SCREENSHOT LAYOUT)
+===================================== */
+
+.report.paytm {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111;
+  background: #fff;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.paytm-page {
+  background: #fff;
+}
+
+/* Light-blue top header banner */
+.paytm-top-banner {
+  background: #f0faff;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.paytm-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paytm-logo {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.paytm-logo .p-dark {
+  color: #002e6e;
+}
+
+.paytm-logo .p-light {
+  color: #00baf2;
+}
+
+.paytm-bank-text {
+  font-size: 12px;
+  color: #00baf2;
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.paytm-address {
+  font-size: 10.5px;
+  color: #111;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.paytm-customer-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111;
+  text-align: right;
+  padding-top: 4px;
+}
+
+/* Body padding below banner */
+.paytm-body {
+  padding: 22px 26px 10px;
+}
+
+.paytm-period-line {
+  font-size: 12.5px;
+  margin-bottom: 18px;
+}
+
+.paytm-period-line .p-lbl {
+  color: #94a3b8;
+  margin-right: 18px;
+}
+
+.paytm-period-line .p-val {
+  color: #111;
+  font-weight: 500;
+}
+
+/* Summary Cards Layout (1 tall left + 2x2 right) */
+.paytm-cards-wrap {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.paytm-card {
+  border: 1.5px solid #d1d5db;
+  background: #fff;
+  padding: 12px 14px;
+}
+
+.paytm-card-opening {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 16px;
+}
+
+.paytm-card-opening .c-amt {
+  font-size: 17px;
+  font-weight: 500;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+.paytm-card-opening .c-title {
+  font-size: 10px;
+  color: #111;
+  margin-bottom: 14px;
+}
+
+.paytm-card-opening .c-sub {
+  font-size: 9px;
+  color: #9ca3af;
+  line-height: 1.35;
+}
+
+.paytm-card-small .c-green {
+  font-size: 15px;
+  font-weight: 500;
+  color: #22c55e;
+  margin-bottom: 6px;
+}
+
+.paytm-card-small .c-lbl {
+  font-size: 9.5px;
+  color: #9ca3af;
+}
+
+/* Two-tone blue divider bar */
+.paytm-divider-cyan {
+  height: 5px;
+  background: #00baf2;
+  width: 100%;
+}
+
+.paytm-divider-navy {
+  height: 6px;
+  background: #002e6e;
+  width: 100%;
+}
+
+/* Transaction Table */
+.paytm-table-wrap {
+  padding: 12px 26px 8px;
+}
+
+.paytm-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10.5px;
+}
+
+.paytm-table th {
+  text-align: left;
+  font-size: 9.5px;
+  color: #6b7280;
+  font-weight: 500;
+  border-bottom: 1.5px solid #111;
+  padding: 10px 6px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+
+.paytm-table th.amount,
+.paytm-table td.amount {
+  text-align: left;
+  padding-left: 16px;
+  white-space: nowrap;
+}
+
+.paytm-table td {
+  padding: 14px 6px;
+  border-bottom: 1px solid #9ca3af;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.paytm-date {
+  font-size: 10.5px;
+  color: #111;
+  margin-bottom: 6px;
+}
+
+.paytm-time {
+  font-size: 9px;
+  color: #6b7280;
+}
+
+.paytm-detail-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.paytm-icon-box {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paytm-desc-main {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #111;
+  line-height: 1.35;
+}
+
+.paytm-txn-id {
+  font-size: 9px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.paytm-amt-debit {
+  font-size: 10.5px;
+  color: #111;
+}
+
+.paytm-amt-credit {
+  font-size: 10.5px;
+  color: #16a34a;
+}
+
+.paytm-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 26px 14px;
+  font-size: 9px;
+  color: #6b7280;
+}
+
+.paytm-page-break {
+  margin-top: 26px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+@media print {
+  .paytm-top-banner,
+  .paytm-divider-cyan,
+  .paytm-divider-navy,
+  .paytm-card {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .paytm-page-break {
+    page-break-before: always;
+    break-before: page;
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
 }
